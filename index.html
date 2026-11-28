@@ -168,6 +168,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
   <canvas id="view"></canvas>
   <video id="videoPreview" playsinline preload="auto"></video>
   <span class="badge" id="badge">ORIGINAL</span>
+  <span class="badge" id="trkBadge" style="left:50%;transform:translateX(-50%);top:8px;font-size:10px;white-space:nowrap"></span>
   <button class="ab" id="beforeButton">Avant</button>
   <canvas id="histo" width="260" height="112"></canvas>
   <button class="ab hb" id="histoBtn">Histogramme</button>
@@ -325,6 +326,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
     <option value="image/webp">WebP</option>
    </select>
    <button class="btn full" id="exportButton">Télécharger la photo</button>
+   <button class="btn dark full" id="expShare" style="display:none">Enregistrer dans Photos (menu Partager)</button>
    <p class="hint" id="exportMessage"></p>
    <h3>Vidéo (montage)</h3>
    <p class="hint" id="vexInfo"></p>
@@ -336,6 +338,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
    <div class="bar" id="vexBarWrap" style="display:none"><div id="vexBar"></div></div>
    <p class="hint" id="vexMsg"></p>
    <a class="btn full" id="vexDl" style="display:none">⬇ Télécharger la vidéo</a>
+   <button class="btn dark full" id="vexShare" style="display:none">Enregistrer dans Photos (menu Partager)</button>
   </div>
  </div>
 
@@ -366,6 +369,8 @@ const S=[
  ['tint','Teinte (vert ↔ magenta)',-100,100,0,'p'],
  ['shadows','Ombres',-100,100,0,'t'],
  ['highlights','Hautes lumières',-100,100,0,'t'],
+ ['whites','Blancs',-100,100,0,'t'],
+ ['blacks','Noirs',-100,100,0,'t'],
  ['vignette','Vignettage',0,100,0,'e'],
  ['sharpen','Netteté',0,100,0,'e']
 ];
@@ -579,6 +584,7 @@ function refreshMaskUI(){
  $('mkName').value=m.name;
  Object.keys(MKEY).forEach(id=>{$(id).value=m[MKEY[id]];$(id+'V').textContent=m[MKEY[id]]});
  $('mkInv').classList.toggle('on',m.inv);
+ if(!masks.some(x=>x.track))$('trkBadge').style.display='none';
  document.querySelectorAll('#mkSel .chip').forEach((c,i)=>{c.textContent=(masks[i].track?'◉ ':'')+masks[i].name;c.classList.toggle('active',i===ms)});
 }
 document.querySelectorAll('#mkSel .chip').forEach(c=>c.addEventListener('click',()=>{ms=+c.dataset.k;refreshMaskUI();draw()}));
@@ -769,12 +775,20 @@ async function ensureSeg(kind,mode){
   runningMode:mode,outputCategoryMask:false,outputConfidenceMasks:true});
  return segs[kind][mode];
 }
+let wmCache={key:'',xm:null,ym:null};
 function writeMask(k,g){ // écrit le résultat de l'IA directement dans le canal du masque k ; renvoie la part de l'image couverte (%)
- let on=0;
+ const key=MW+'x'+MH+'/'+g.w+'x'+g.h;
+ if(wmCache.key!==key){
+  const xm=new Uint32Array(MW),ym=new Uint32Array(MH);
+  for(let x=0;x<MW;x++)xm[x]=Math.min(g.w-1,Math.floor(x*g.w/MW));
+  for(let y=0;y<MH;y++)ym[y]=Math.min(g.h-1,Math.floor(y*g.h/MH))*g.w;
+  wmCache={key,xm,ym};
+ }
+ const xm=wmCache.xm,ym=wmCache.ym,d=g.d;let on=0;
  for(let y=0;y<MH;y++){
-  const dst=(MH-1-y)*MW,row=Math.min(g.h-1,Math.floor(y*g.h/MH))*g.w;
+  const dst=(MH-1-y)*MW,row=ym[y];
   for(let x=0;x<MW;x++){
-   let a=g.d[row+Math.min(g.w-1,Math.floor(x*g.w/MW))];
+   let a=d[row+xm[x]];
    a=a<.3?0:a>.7?1:(a-.3)/.4;
    if(a>.5)on++;
    maskData[(dst+x)*4+k]=a*255;
@@ -783,12 +797,23 @@ function writeMask(k,g){ // écrit le résultat de l'IA directement dans le cana
  return Math.round(on/(MW*MH)*100);
 }
 const onPhoto=()=>mediaType==='image'||imgClip;
+const trkCanvas=document.createElement('canvas');
+function trackInput(maxSide){ // copie réduite de l'image courante (photo ou image de la vidéo) pour l'IA
+ const photo=onPhoto(),src=photo?srcPhoto:video;if(!src)return null;
+ const w0=photo?src.naturalWidth:video.videoWidth,h0=photo?src.naturalHeight:video.videoHeight;
+ if(!w0||!h0)return null;
+ const k=Math.min(1,maxSide/Math.max(w0,h0)),w=Math.max(16,Math.round(w0*k)),h=Math.max(16,Math.round(h0*k));
+ if(trkCanvas.width!==w||trkCanvas.height!==h){trkCanvas.width=w;trkCanvas.height=h}
+ trkCanvas.getContext('2d').drawImage(src,0,0,w,h);
+ return trkCanvas;
+}
 function trackRun(k){
  const kind=masks[k].track;
  if(kind==='tap'){
   const m=masks[k];if(!aiTapSeg||!m.pt)return false;
   let g=null;const grab=r=>{if(!g)g=aiGrab(r,()=>0)};
-  grab(aiTapSeg.segment(aiInput(),{keypoint:{x:m.pt.x,y:m.pt.y}},r=>grab(r)));
+  const inp=trackInput(512);if(!inp)return false;
+  grab(aiTapSeg.segment(inp,{keypoint:{x:m.pt.x,y:m.pt.y}},r=>grab(r)));
   if(!g)return false;
   m.cov=writeMask(k,g);
   const c=maskCentroid(g);if(c)m.pt=c;
@@ -798,10 +823,18 @@ function trackRun(k){
  if(!sg)return false;
  let g=null;
  const grab=r=>{if(!g)g=kind==='skin'?aiGrabSkin(r):aiGrab(r,n=>n>1?1:0)};
- if(onPhoto())grab(sg.segment(aiInput(),r=>grab(r)));
- else{trackTs=Math.max(trackTs+1,Math.round(performance.now()));grab(sg.segmentForVideo(video,trackTs,r=>grab(r)))}
+ const inp=trackInput(384);if(!inp)return false;
+ if(onPhoto())grab(sg.segment(inp,r=>grab(r)));
+ else{trackTs=Math.max(trackTs+1,Math.round(performance.now()));grab(sg.segmentForVideo(inp,trackTs,r=>grab(r)))}
  if(!g)return false;
  masks[k].cov=writeMask(k,g);return true;
+}
+let trkFail=0,trkWin={t:0,n:0,ms:0};
+function trkBadge(t,bad){const b=$('trkBadge');b.textContent=t;b.style.display=t?'block':'none';b.style.color=bad?'#ff8f80':''}
+function stopTracking(msg){ // arrête tous les suivis et rend à chaque masque ce qui avait été peint (jamais un masque figé)
+ masks.forEach((m,k)=>{if(m.track){m.track=null;syncMask(k)}});
+ uploadMasks();refreshMaskUI();draw();
+ aiSay(msg);trkBadge(msg.length>46?msg.slice(0,44)+'…':msg,true);
 }
 function trackTick(force){
  if(trackBusy||!ready)return;
@@ -816,9 +849,23 @@ function trackTick(force){
  try{
   const t0=performance.now();let any=false;
   idx.forEach(k=>{if(trackRun(k))any=true});
-  if(any){uploadMasks();trackN++;aiSay('Suivi actif : '+trackN+' images analysées · '+Math.round(performance.now()-t0)+' ms par image · zone suivie : '+(masks[idx[0]].cov||0)+' % de l’image.')}
+  if(any){
+   uploadMasks();trackN++;trkFail=0;
+   const dt=Math.round(performance.now()-t0),now=performance.now();
+   if(!trkWin.t)trkWin={t:now,n:0,ms:0};
+   trkWin.n++;trkWin.ms+=dt;
+   if(now-trkWin.t>=700){
+    const fps=trkWin.n/((now-trkWin.t)/1000),ms=Math.round(trkWin.ms/trkWin.n);
+    trkBadge('SUIVI IA · '+fps.toFixed(0)+' maj/s · '+ms+' ms',false);
+    aiSay('Suivi actif : '+trackN+' images analysées · '+fps.toFixed(1)+' mises à jour par seconde · '+ms+' ms par image · zone suivie : '+(masks[idx[0]].cov||0)+' % de l’image.');
+    trkWin={t:now,n:0,ms:0};
+   }
+  }
  }
- catch(e){masks.forEach(m=>m.track=null);refreshMaskUI();aiSay('Erreur de suivi : '+errText(e)+'. Le suivi est arrêté.')}
+ catch(e){
+  trkFail++;
+  if(trkFail>=3){trackBusy=false;stopTracking('Erreur de suivi : '+errText(e)+'. Le suivi est arrêté.');return}
+ }
  trackBusy=false;
 }
 let lastTap=null;
@@ -843,7 +890,7 @@ async function startTrackObj(){
    await aiLoad();
    aiTapSeg=await aiLib.InteractiveSegmenter.createFromOptions(aiVision,{baseOptions:{modelAssetPath:TAP_MODEL,delegate:'CPU'},outputCategoryMask:false,outputConfidenceMasks:true});
   }
-  trackN=0;masks[ms].track='tap';masks[ms].pt={x:lastTap.x,y:lastTap.y};refreshMaskUI();
+  trackN=0;trkFail=0;trkWin={t:0,n:0,ms:0};masks[ms].track='tap';masks[ms].pt={x:lastTap.x,y:lastTap.y};refreshMaskUI();trkBadge('SUIVI IA · démarrage…',false);
   aiSay('Suivi de l’objet actif sur « '+masks[ms].name+' ». C’est lent : lancez la lecture ou avancez image par image. Si l’objet est perdu, touchez-le de nouveau et relancez le suivi.');
   trackTick(true);draw();
  }catch(e){aiSay('Erreur IA : '+errText(e)+'. Vérifiez votre connexion internet et réessayez.')}
@@ -856,7 +903,7 @@ async function startTrack(kind){
  try{
   aiSay('Téléchargement du modèle de suivi (première fois : quelques secondes)…');
   await ensureSeg(kind,'VIDEO');await ensureSeg(kind,'IMAGE');
-  trackN=0;masks[ms].track=kind;refreshMaskUI();
+  trackN=0;trkFail=0;trkWin={t:0,n:0,ms:0};masks[ms].track=kind;refreshMaskUI();trkBadge('SUIVI IA · démarrage…',false);
   aiSay('Suivi actif sur « '+masks[ms].name+' » ('+(kind==='skin'?'peau':'personne')+'). Lancez la lecture : le masque suit à chaque image. Si le masque est inversé, appuyez sur Inverser.');
   trackTick(true);draw();
  }catch(e){aiSay('Erreur IA : '+errText(e)+'. Vérifiez votre connexion internet et réessayez.')}
@@ -923,7 +970,7 @@ function viewMove(e){
 const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
 const VS=`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const FS=`precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 px;
-uniform float ex,co,sa,vi,te,ti,sh,hi,vg,sp;
+uniform float ex,co,sa,vi,te,ti,sh,hi,wh,bk,vg,sp;
 uniform vec3 li,ga,gn;
 uniform vec4 hs[8];uniform float uh;uniform sampler2D cu;uniform float uc;
 uniform vec4 mp[3];uniform vec2 mo[3];uniform sampler2D mk;uniform float um,us,uo;
@@ -942,6 +989,8 @@ void main(){
  float sm=1.-clamp(l,0.,1.); sm*=sm;
  float hm=clamp(l,0.,1.); hm*=hm;
  c*=1.+sh*.8*sm+hi*.5*hm;
+ float bp=-bk*.12,wp=1.-wh*.15;
+ c=(c-bp)/(wp-bp);
  c=(c-.5)*co+.5;
  c=c*gn+li*(1.-c);
  c=pow(clamp(c,0.,1.),1./ga);
@@ -999,7 +1048,7 @@ if(gl){
  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
- ['t','px','ex','co','sa','vi','te','ti','sh','hi','vg','sp','li','ga','gn','hs','uh','cu','uc','mp','mo','mk','um','us','uo'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+ ['t','px','ex','co','sa','vi','te','ti','sh','hi','wh','bk','vg','sp','li','ga','gn','hs','uh','cu','uc','mp','mo','mk','um','us','uo'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
  [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]]
@@ -1049,6 +1098,8 @@ function draw(){
  gl.uniform1f(U.ti,v.tint/100);
  gl.uniform1f(U.sh,v.shadows/100);
  gl.uniform1f(U.hi,v.highlights/100);
+ gl.uniform1f(U.wh,v.whites/100);
+ gl.uniform1f(U.bk,v.blacks/100);
  gl.uniform1f(U.vg,v.vignette/100);
  gl.uniform1f(U.sp,v.sharpen/100);
  const z=[0,0,0],tl=original?z:wheelTint(W.lift),tg=original?z:wheelTint(W.gamma),tn=original?z:wheelTint(W.gain);
@@ -1541,12 +1592,28 @@ $('lookAll').addEventListener('click',()=>{
  scheduleSave();
 });
 
+/* ---------- Partager : enregistrer dans Photos depuis le menu Partager de l'iPhone ---------- */
+function offerShare(btnId,blob,name,type,msgId,what){
+ const b=$(btnId);b.style.display='none';b.onclick=null;
+ let f;
+ try{f=new File([blob],name,{type})}catch(e){return}
+ let can=false;
+ try{can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+ if(!can)return;
+ b.style.display='block';
+ b.onclick=async()=>{
+  $(msgId).textContent='Dans le menu qui s’ouvre, choisissez « '+what+' » pour l’ajouter à Photos.';
+  try{await navigator.share({files:[f],title:'MC Studio'})}
+  catch(e){if(!e||e.name!=='AbortError')$(msgId).textContent='Le partage a échoué : '+((e&&e.message)||e)+'. Utilisez le bouton de téléchargement.'}
+ };
+}
 /* ---------- Export photo (même moteur que l'aperçu) ---------- */
 $('exportButton').addEventListener('click',()=>{
  const msg=$('exportMessage');
  if(!(mediaType==='image'||(mediaType==='video'&&imgClip))||!ready){msg.textContent='Placez la tête de lecture sur une photo (ou importez une photo) pour utiliser cet export.';return}
  const type=$('format').value;
  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type];
+ $('expShare').style.display='none';
  const wasOriginal=original;original=false;draw();
  cv.toBlob(blob=>{
   original=wasOriginal;draw();
@@ -1555,6 +1622,7 @@ $('exportButton').addEventListener('click',()=>{
   a.href=url;a.download='MC-Studio-creation.'+ext;a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
   msg.textContent='Votre fichier '+ext.toUpperCase()+' est prêt ('+cv.width+' × '+cv.height+').';
+  offerShare('expShare',blob,'MC-Studio-creation.'+ext,type,'exportMessage','Enregistrer l’image');
  },type,.94);
 });
 
@@ -1572,7 +1640,7 @@ function snapshot(){
 }
 function applySnap(j,withMasks){
  const o=JSON.parse(j);
- ids.forEach(id=>{if(id in o.s)$(id).value=o.s[id]});
+ ids.forEach(id=>{$(id).value=(id in o.s)?o.s[id]:defaults[id]});
  Object.keys(W).forEach(k=>{Object.assign(W[k],o.w[k]);$('l_'+k).value=W[k].l;puck(k)});
  o.h.forEach((x,i)=>Object.assign(HSL[i],x));showHSL();
  ['m','r','g','b'].forEach(k=>{CV[k]=o.c[k].map(p=>({x:p.x,y:p.y}))});
@@ -2014,7 +2082,7 @@ async function startExport(){
  W+=W%2;H+=H%2;
  const auto={720:5,1080:10,1440:16,2160:35},bps=(+$('vexBit').value||auto[short])*1e6;
  if(dlUrl){URL.revokeObjectURL(dlUrl);dlUrl=''}
- $('vexDl').style.display='none';
+ $('vexDl').style.display='none';$('vexShare').style.display='none';
  exporting=true;cancelFlag=false;abortReason='';
  $('vexStart').disabled=true;$('vexCancel').style.display='block';$('vexBarWrap').style.display='block';bar.style.width='0%';
  msg.textContent='Préparation…';
@@ -2070,8 +2138,9 @@ async function startExport(){
   const ext=mime.startsWith('video/mp4')?'mp4':'webm';
   dlUrl=URL.createObjectURL(blob);
   const a=$('vexDl');a.href=dlUrl;a.download='MC-Studio-montage.'+ext;a.style.display='block';
+  offerShare('vexShare',blob,'MC-Studio-montage.'+ext,mime.split(';')[0],'vexMsg','Enregistrer la vidéo');
   bar.style.width='100%';
-  msg.textContent='Export terminé : '+(blob.size/1048576).toFixed(1)+' Mo · '+W+'×'+H+' · '+ext.toUpperCase()+(audioOn?' avec le son':' sans le son')+'. Appuyez sur Télécharger la vidéo.';
+  msg.textContent='Export terminé : '+(blob.size/1048576).toFixed(1)+' Mo · '+W+'×'+H+' · '+ext.toUpperCase()+(audioOn?' avec le son':' sans le son')+'. Appuyez sur Télécharger la vidéo'+($('vexShare').style.display==='block'?', ou sur Enregistrer dans Photos.':'.');
  }catch(e){
   msg.textContent=(e&&e.message)?e.message:'Export impossible sur cet appareil.';
   bar.style.width='0%';
