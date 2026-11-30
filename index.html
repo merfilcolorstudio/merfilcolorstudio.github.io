@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101114">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MC Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEXjv3Dfu27auGzVs2nTsmnKqmVpWjs5MyYWFhYSExUREhQRERQQERQLDRIGCRADBg6eJFWsAAAB80lEQVR42u2UP2gTURzHP3eRupi7lwTaxZrT6KK1uZitaqEBdelQUDGog39wtDjYQQSdFcHBRYQSBRFtVDo4OSha7CBNbIMVRNMmpkuHXN6lm3j3HFJjUkJHcchb3vvBh/d+v+/3y9Pm2HzpdIEu8E+BLQCoPCSBHMQE4H+CgA2ANgfgJuCNhb8bqi54ny9AddpuAiqYgZNAFnrjgoUzNyR9N+ebT/jmbaH1RPcbU1KNl2zv9OWsZE9tTDR7IBb16hCt2Abw5UEm5bjbv++o/52iJuurgyt3o6oG3qmHqVws8Va0TAHoLx8tfrMksPjU/nU0aYQq7YAyy4YrAcxS6N1XR7t0XW8VSosPPB6aWRPgDRWc4z9ldfKqbAX8yLJUTqIEmGWj75UIH5huk9rQVj5ODovyeikAuw3QdCtf1K1G567ZwaytA/G1mSububkzuBBeP5puB0CdKPQfkX8qCcxvuCEhVUQCuNH66qh08mMbgMLoh34BBGYHwy96ROTiHdGmJLO9588qANd6f/Ba0rhf8duBbbfM7DDAvnRw5LWvnqdbvdBAn8KGEASencukiu6IbAWc5cMk8XCWDsHetJ6V6Md+NAMTKE9gWKCXJzBsAk/uhZqRa4SWXRS1xr5Eh9BCrhF3lSdJp9h3/4cu8P8AvwHNwKvQ5iKK2AAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <title>MC Studio | Merfil Color Studio</title>
 <style>
 :root{--bg:#101114;--panel:#16181c;--raise:#1d2025;--line:#2a2d33;--grey:#343a40;--gold:#d6b46a;--white:#f5f5f5;--mute:#8d9299}
@@ -95,6 +102,12 @@ a.btn{display:block;text-decoration:none}
 .pmeta small{color:var(--mute);font-size:11px}
 .prow .preset{padding:10px 12px}
 .big .panel-wrap{height:21dvh}
+@media (min-width:900px) and (min-height:560px){ /* ordinateur et tablette en paysage : image à gauche, réglages à droite */
+ #app{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"top top" "monitor panel" "transport panel" "timeline panel" "nav nav"}
+ .top{grid-area:top}.monitor{grid-area:monitor}.transport{grid-area:transport}.timeline{grid-area:timeline}
+ .panel-wrap,.big .panel-wrap{grid-area:panel;height:auto!important;max-height:none!important;border-left:1px solid var(--line)}
+ .pages{grid-area:nav}
+}
 .panel-wrap{flex:none;height:40dvh;max-height:340px;background:var(--panel);border-top:1px solid var(--line);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px 14px}
 .panel{display:none}.panel.active{display:block}
 .sub{display:flex;gap:6px;margin:8px 0 4px;overflow-x:auto}
@@ -152,6 +165,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
    <button class="htab" data-f="done">Exportés</button>
   </div>
   <div class="hgrid" id="homeGrid"></div>
+  <p class="hfoot" id="homeNet"></p>
   <p class="hfoot" id="homeSpace"></p>
  </div>
 </div>
@@ -1070,7 +1084,7 @@ if(gl){
 }
 
 function draw(){
- if(!gl||!ready)return;
+ if(!gl||!ready||$('app').style.display==='none')return;
  const v=original?defaults:values();
  let vx=0,vy=0,vw=cv.width,vh=cv.height;
  if(exporting){
@@ -1829,7 +1843,7 @@ async function prjRefresh(){
  try{
   if(navigator.storage&&navigator.storage.estimate){
    const q=await navigator.storage.estimate();
-   $('homeSpace').textContent='Espace utilisé par MC Studio : '+mo(q.usage||0)+(q.quota?' sur environ '+(q.quota/1073741824).toFixed(1)+' Go disponibles':'')+'. Vos projets sont gardés sur cet iPhone. Safari peut effacer les données d’un site non utilisé pendant plusieurs jours : ajoutez MC Studio à l’écran d’accueil (Partager, puis Sur l’écran d’accueil) pour mieux les garder.';
+   $('homeSpace').textContent='Espace utilisé par MC Studio : '+mo(q.usage||0)+(q.quota?' sur environ '+(q.quota/1073741824).toFixed(1)+' Go disponibles':'')+'. Vos projets sont gardés sur cet appareil.'+(isStandalone()?'':' Safari peut effacer les données d’un site non utilisé pendant plusieurs jours : ajoutez MC Studio à l’écran d’accueil (Partager, puis Sur l’écran d’accueil) pour mieux les garder.');
   }
  }catch(e){}
 }
@@ -2170,6 +2184,35 @@ refreshMaskUI();
 apply();
 resetHistory();
 psRender();
+
+/* ---------- Application installable et hors connexion ---------- */
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let swReady=false,swUpdate=false;
+function updateNet(){
+ const n=$('homeNet');if(!n)return;
+ let t='';
+ if(!navigator.onLine)t='Vous êtes hors connexion. L’application fonctionne ; l’IA ne marche que si ses modèles ont déjà été téléchargés une fois.';
+ else if(swUpdate)t='Une nouvelle version est prête : fermez complètement MC Studio puis rouvrez-le pour l’utiliser.';
+ else if(swReady)t='MC Studio est disponible hors connexion'+(isStandalone()?'.':' ; vous pouvez l’installer sur l’écran d’accueil.');
+ n.textContent=t;
+}
+window.addEventListener('online',updateNet);
+window.addEventListener('offline',updateNet);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+   if(navigator.serviceWorker.controller)swReady=true;
+   reg.addEventListener('updatefound',()=>{
+    const w=reg.installing;if(!w)return;
+    w.addEventListener('statechange',()=>{
+     if(w.state==='installed'){if(navigator.serviceWorker.controller)swUpdate=true;else swReady=true;updateNet()}
+    });
+   });
+   navigator.serviceWorker.ready.then(()=>{swReady=true;updateNet()});
+  }).catch(()=>{});
+ });
+}
+updateNet();
 </script>
 </body>
 </html>
