@@ -1,7 +1,7 @@
 {
  "id": "./index.html",
- "name": "MC Studio — Merfil Color Studio",
- "short_name": "MC Studio",
+ "name": "Merfil Color Studio",
+ "short_name": "Merfil Color",
  "description": "Étalonnage et montage photo et vidéo, directement sur votre téléphone.",
  "lang": "fr",
  "start_url": "./index.html",
