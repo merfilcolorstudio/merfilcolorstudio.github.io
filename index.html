@@ -109,6 +109,12 @@ a.btn{display:block;text-decoration:none}
 .hact button{flex:1;background:none;border:0;color:var(--mute);padding:10px 0;font-size:12px}
 .hact button+button{border-left:1px solid var(--line)}
 .hempty{grid-column:1/-1;text-align:center;color:var(--mute);padding:30px 14px;font-size:13px;line-height:1.55;border:1px dashed var(--grey);border-radius:14px}
+.hfeat{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hfeat li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 11px}
+.hfeat b{display:block;font-size:12.5px;color:var(--gold);letter-spacing:.04em}
+.hfeat span{display:block;margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--mute)}
+.hpriv{margin:18px 0 0;text-align:center;font-size:11.5px;line-height:1.55;color:var(--mute)}
+.hpriv b{color:var(--white);font-weight:600}
 .hfoot{margin:22px 0 0;font-size:11px;line-height:1.55;color:var(--mute)}
 .prow{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px;background:var(--raise);border:1px solid var(--grey);border-radius:10px}
 .prow.cur{border-color:var(--gold)}
@@ -174,7 +180,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
   <h1 class="hsub">MERFIL COLOR STUDIO</h1>
   <p class="hdesc">Studio d’étalonnage et de montage photo et vidéo, gratuit, dans votre navigateur.</p>
   <div class="htag">COLOR • CREATE • MASTER</div>
-  <button class="hnew" id="homeNew"><span class="plus">＋</span><span>Nouveau projet<small>Entrer dans l’espace de travail</small></span></button>
+  <button class="hnew" id="homeNew"><span class="plus"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>Nouveau projet<small>Entrer dans l’espace de travail</small></span></button>
   <div id="homeCont"></div>
   <div class="htabs">
    <button class="htab on" data-f="all">Tous</button>
@@ -182,6 +188,13 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
    <button class="htab" data-f="done">Exportés</button>
   </div>
   <div class="hgrid" id="homeGrid"></div>
+  <ul class="hfeat">
+   <li><b>Étalonnage</b><span>Exposition, couleurs, courbes, roues de couleur et teintes.</span></li>
+   <li><b>Masques IA</b><span>Personne, peau ou objet touché, avec un suivi précis dans la vidéo.</span></li>
+   <li><b>Montage</b><span>Plusieurs clips, découpe, annuler et rétablir.</span></li>
+   <li><b>Export</b><span>Vidéo avec le son, à enregistrer dans Photos.</span></li>
+  </ul>
+  <p class="hpriv"><b>Vos photos et vidéos restent sur votre appareil.</b><br>Rien n’est envoyé sur internet.</p>
   <p class="hfoot" id="homeNet"></p>
   <p class="hfoot" id="homeSpace"></p>
  </div>
@@ -204,7 +217,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
   <canvas id="histo" width="260" height="112"></canvas>
   <button class="ab hb" id="histoBtn">Histogramme</button>
   <button class="ab hb" id="bigBtn" style="left:auto;right:8px">⤢ Agrandir</button>
-  <button class="ab" id="fitBtn" style="display:none;top:44px;left:8px;right:auto">⟲ Vue 1×</button>
+  <button class="ab" id="fitBtn" style="display:none;top:44px;left:8px;right:auto">Vue 1×</button>
  </div>
 
  <div class="transport">
@@ -224,7 +237,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
   <div class="panel active" id="media">
    <h3>Bibliothèque</h3>
    <p class="hint">Importez une photo ou une vidéo depuis votre iPhone. Le traitement reste sur votre téléphone.</p>
-   <label class="btn full" for="fileInput">＋ Importer un média</label>
+   <label class="btn full" for="fileInput">Importer un média</label>
    <input type="file" id="fileInput" accept="image/*,video/*" multiple>
    <p class="hint" id="importInfo">Chaque photo ou vidéo ajoutée s’ajoute à la timeline, à la suite des autres.</p>
    <div id="clipList"></div>
@@ -283,7 +296,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
    <h3>Montage</h3>
    <p class="hint" id="editInfo">Importez une vidéo pour commencer.</p>
    <div class="row">
-    <button class="preset" id="edSplit">✂ Couper ici</button>
+    <button class="preset" id="edSplit">Couper ici</button>
     <button class="preset" id="edIn">Début ici</button>
     <button class="preset" id="edOut">Fin ici</button>
    </div>
@@ -296,7 +309,7 @@ select{width:100%;background:var(--raise);border:1px solid var(--grey);border-ra
     <button class="preset" id="edDurM">Photo : −1 s</button>
     <button class="preset" id="edDurP">Photo : +1 s</button>
    </div>
-   <label class="btn full" for="fileAdd">＋ Ajouter une photo ou une vidéo</label>
+   <label class="btn full" for="fileAdd">Ajouter une photo ou une vidéo</label>
    <input type="file" id="fileAdd" accept="image/*,video/*" multiple>
    <button class="btn dark full" id="edClear">Tout retirer</button>
    <p class="hint">Les actions s’appliquent au clip sous la tête de lecture (le trait doré). Chaque clip a ses propres couleurs et masques. Une coupe copie les réglages sur les deux morceaux. Tout le montage (couper, début, fin, déplacer, supprimer, durée, ajouter, tout retirer) s’annule avec ↶ et ↷. Le suivi automatique des masques n’existe pas encore.</p>
@@ -838,7 +851,65 @@ function trackInput(maxSide){ // copie réduite de l'image courante (photo ou im
  trkCanvas.getContext('2d').drawImage(src,0,0,w,h);
  return trkCanvas;
 }
+const tcache={};let trkAnalysing=false,trkCancel=false;
+function seekVid(t){ // attend que la vidéo soit bien arrivée à l'instant t
+ return new Promise(res=>{
+  if(Math.abs(video.currentTime-t)<0.001&&video.readyState>=2){res();return}
+  let done=false;const f=()=>{if(done)return;done=true;video.removeEventListener('seeked',f);clearTimeout(to);res()};
+  const to=setTimeout(f,2500);video.addEventListener('seeked',f);video.currentTime=t;
+ });
+}
+async function analyseTrack(k,kind){ // calcule à l'avance le masque de chaque image du clip : lecture et export collent ensuite parfaitement
+ const c=clips[curClip];if(!c||onPhoto())return null;
+ const cur=video.currentTime,a=kind==='tap'?Math.max(c.in,Math.min(cur,c.out)):c.in,b=c.out;
+ const dur=Math.max(.2,b-a);
+ let F=Math.max(4,Math.min(15,900/dur)),n=Math.max(2,Math.ceil(dur*F)+1);
+ let data=null,w=0,h=0,prev=null,pt=kind==='tap'&&lastTap?{x:lastTap.x,y:lastTap.y}:null;
+ const sg=kind==='tap'?null:segs[kind].IMAGE;
+ trkAnalysing=true;trkCancel=false;video.pause();
+ const t0=performance.now();
+ try{
+  for(let i=0;i<n;i++){
+   if(trkCancel||clips[curClip]!==c)return null;
+   if(!video.paused)video.pause();
+   await seekVid(Math.min(b-0.02,a+i/F));
+   const inp=trackInput(384);if(!inp)throw new Error('image indisponible');
+   let g=null;
+   const grab=r=>{if(g)return;g=kind==='tap'?aiGrab(r,()=>0):kind==='skin'?aiGrabSkin(r):aiGrab(r,m=>m>1?1:0)};
+   if(kind==='tap')grab(aiTapSeg.segment(inp,{keypoint:pt},r=>grab(r)));
+   else grab(sg.segment(inp,r=>grab(r)));
+   if(!g&&!prev)throw new Error('aucun masque reçu');
+   if(!data){
+    const first=g||prev;w=first.w;h=first.h;
+    const cap=Math.max(2,Math.floor(70e6/(w*h)));
+    if(cap<n){n=cap;F=(n-1)/dur}
+    data=new Uint8Array(n*w*h);
+   }
+   const o=i*w*h;
+   if(g){
+    const d=g.d;for(let j=0,m=w*h;j<m;j++){const v=d[j];data[o+j]=v<=0?0:v>=1?255:Math.round(v*255)}
+    prev=g;
+    if(kind==='tap'){const cc=maskCentroid(g);if(cc)pt=cc}
+   }else data.copyWithin(o,o-w*h,o); // image sans résultat : on garde la précédente
+   const pc=Math.round((i+1)/n*100),left=Math.max(0,Math.round((performance.now()-t0)/(i+1)*(n-i-1)/1000));
+   trkBadge('ANALYSE DU SUIVI · '+pc+' %',false);
+   aiSay('Analyse du clip pour un suivi précis : '+pc+' %'+(i>2?' · environ '+left+' s restantes':'')+'. Ne quittez pas cette page. Appuyez sur Arrêter le suivi pour annuler.');
+  }
+  return{t0:a,F,n,w,h,data};
+ }finally{
+  trkAnalysing=false;
+  try{if(clips[curClip]===c)await seekVid(cur)}catch(e){}
+ }
+}
+function cachedGrab(tc){ // masque calculé à l'avance pour l'image affichée
+ let i=Math.round((video.currentTime-tc.t0)*tc.F);i=Math.max(0,Math.min(tc.n-1,i));
+ const sz=tc.w*tc.h,d=new Float32Array(sz),o=i*sz;
+ for(let j=0;j<sz;j++)d[j]=tc.data[o+j]/255;
+ return{d,w:tc.w,h:tc.h};
+}
 function trackRun(k){
+ const tc=!onPhoto()&&tcache[k];
+ if(tc){masks[k].cov=writeMask(k,cachedGrab(tc));return true}
  const kind=masks[k].track;
  if(kind==='tap'){
   const m=masks[k];if(!aiTapSeg||!m.pt)return false;
@@ -863,7 +934,7 @@ function trackRun(k){
 let trkFail=0,trkWin={t:0,n:0,ms:0};
 function trkBadge(t,bad){const b=$('trkBadge');b.textContent=t;b.style.display=t?'block':'none';b.style.color=bad?'#ff8f80':''}
 function stopTracking(msg){ // arrête tous les suivis et rend à chaque masque ce qui avait été peint (jamais un masque figé)
- masks.forEach((m,k)=>{if(m.track){m.track=null;syncMask(k)}});
+ masks.forEach((m,k)=>{if(m.track){m.track=null;tcache[k]=null;{const c=clips[curClip];if(c&&c.trk)delete c.trk[k]}syncMask(k)}});
  uploadMasks();refreshMaskUI();draw();
  aiSay(msg);trkBadge(msg.length>46?msg.slice(0,44)+'…':msg,true);
 }
@@ -887,8 +958,13 @@ function trackTick(force){
    trkWin.n++;trkWin.ms+=dt;
    if(now-trkWin.t>=700){
     const fps=trkWin.n/((now-trkWin.t)/1000),ms=Math.round(trkWin.ms/trkWin.n);
-    trkBadge('SUIVI IA · '+fps.toFixed(0)+' maj/s · '+ms+' ms',false);
-    aiSay('Suivi actif : '+trackN+' images analysées · '+fps.toFixed(1)+' mises à jour par seconde · '+ms+' ms par image · zone suivie : '+(masks[idx[0]].cov||0)+' % de l’image.');
+    if(!onPhoto()&&idx.every(q=>tcache[q])){
+     trkBadge('SUIVI IA · analysé à l’avance',false);
+     aiSay('Suivi actif : le masque est calculé pour chaque image, la lecture et l’export le suivent sans retard · zone suivie : '+(masks[idx[0]].cov||0)+' % de l’image.');
+    }else{
+     trkBadge('SUIVI IA · '+fps.toFixed(0)+' maj/s · '+ms+' ms',false);
+     aiSay('Suivi actif : '+trackN+' images analysées · '+fps.toFixed(1)+' mises à jour par seconde · '+ms+' ms par image · zone suivie : '+(masks[idx[0]].cov||0)+' % de l’image.');
+    }
     trkWin={t:now,n:0,ms:0};
    }
   }
@@ -921,8 +997,15 @@ async function startTrackObj(){
    await aiLoad();
    aiTapSeg=await aiLib.InteractiveSegmenter.createFromOptions(aiVision,{baseOptions:{modelAssetPath:TAP_MODEL,delegate:'CPU'},outputCategoryMask:false,outputConfidenceMasks:true});
   }
-  trackN=0;trkFail=0;trkWin={t:0,n:0,ms:0};masks[ms].track='tap';masks[ms].pt={x:lastTap.x,y:lastTap.y};refreshMaskUI();trkBadge('SUIVI IA · démarrage…',false);
-  aiSay('Suivi de l’objet actif sur « '+masks[ms].name+' ». C’est lent : lancez la lecture ou avancez image par image. Si l’objet est perdu, touchez-le de nouveau et relancez le suivi.');
+  const k=ms,c=clips[curClip];
+  tcache[k]=null;
+  if(!onPhoto()){
+   const tc=await analyseTrack(k,'tap');
+   if(!tc){aiSay(trkCancel?'Analyse annulée.':'Analyse interrompue.');trkBadge('',false);aiBusy=false;return}
+   tcache[k]=tc;if(c){c.trk=c.trk||{};c.trk[k]={kind:'tap',tc}}
+  }
+  trackN=0;trkFail=0;trkWin={t:0,n:0,ms:0};masks[k].track='tap';masks[k].pt={x:lastTap.x,y:lastTap.y};refreshMaskUI();trkBadge('SUIVI IA · actif',false);
+  aiSay('Suivi de l’objet actif sur « '+masks[k].name+' ». Lancez la lecture : le masque suit l’objet à chaque image. Si l’objet est perdu, touchez-le de nouveau et relancez le suivi.');
   trackTick(true);draw();
  }catch(e){aiSay('Erreur IA : '+errText(e)+'. Vérifiez votre connexion internet et réessayez.')}
  aiBusy=false;
@@ -934,16 +1017,24 @@ async function startTrack(kind){
  try{
   aiSay('Téléchargement du modèle de suivi (première fois : quelques secondes)…');
   await ensureSeg(kind,'VIDEO');await ensureSeg(kind,'IMAGE');
-  trackN=0;trkFail=0;trkWin={t:0,n:0,ms:0};masks[ms].track=kind;refreshMaskUI();trkBadge('SUIVI IA · démarrage…',false);
-  aiSay('Suivi actif sur « '+masks[ms].name+' » ('+(kind==='skin'?'peau':'personne')+'). Lancez la lecture : le masque suit à chaque image. Si le masque est inversé, appuyez sur Inverser.');
+  const k=ms,c=clips[curClip];
+  tcache[k]=null;
+  if(!onPhoto()){
+   const tc=await analyseTrack(k,kind);
+   if(!tc){aiSay(trkCancel?'Analyse annulée.':'Analyse interrompue.');trkBadge('',false);aiBusy=false;return}
+   tcache[k]=tc;if(c){c.trk=c.trk||{};c.trk[k]={kind,tc}}
+  }
+  trackN=0;trkFail=0;trkWin={t:0,n:0,ms:0};masks[k].track=kind;refreshMaskUI();trkBadge('SUIVI IA · actif',false);
+  aiSay('Suivi actif sur « '+masks[k].name+' » ('+(kind==='skin'?'peau':'personne')+'). Lancez la lecture : le masque suit à chaque image, sans retard. Si le masque est inversé, appuyez sur Inverser.');
   trackTick(true);draw();
  }catch(e){aiSay('Erreur IA : '+errText(e)+'. Vérifiez votre connexion internet et réessayez.')}
  aiBusy=false;
 }
 function stopTrack(){
+ if(trkAnalysing){trkCancel=true;aiSay('Annulation de l’analyse…');return}
  const m=masks[ms];
  if(!m.track){aiSay('Ce masque n’est pas suivi.');return}
- m.track=null;syncMask(ms);uploadMasks();refreshMaskUI();draw();
+ m.track=null;tcache[ms]=null;{const c=clips[curClip];if(c&&c.trk)delete c.trk[ms]}syncMask(ms);uploadMasks();refreshMaskUI();draw();
  aiSay('Suivi arrêté. Le masque revient à ce que vous aviez peint (ou vide).');
 }
 $('trkPerson').addEventListener('click',()=>startTrack('person'));
@@ -960,7 +1051,7 @@ function applyView(){
  cv.style.transform=(VW.z===1&&!VW.x&&!VW.y)?'':`translate(${VW.x}px,${VW.y}px) scale(${VW.z})`;
  $('mk_zoom').value=Math.round(VW.z*100);$('mk_zoomV').textContent=VW.z.toFixed(1)+'×';
  $('fitBtn').style.display=VW.z>1.001?'block':'none';
- $('fitBtn').textContent='⟲ Vue 1× ('+VW.z.toFixed(1)+'×)';
+ $('fitBtn').textContent='Vue 1× ('+VW.z.toFixed(1)+'×)';
 }
 function resetView(){VW.z=1;VW.x=0;VW.y=0;vp.clear();g0=null;applyView()}
 $('mk_zoom').addEventListener('input',e=>{
@@ -1489,6 +1580,7 @@ $('edSplit').addEventListener('click',()=>{
  const before=editSnap();
  const b={...k.c,in:k.t};k.c.out=k.t;
  if(k.c.look)b.look=cloneLook(k.c.look);
+ if(k.c.trk)b.trk={...k.c.trk};
  clips.splice(k.i+1,0,b);curClip=k.i+1;switchLook(b);renderTimeline();pushEdit(before);
 });
 $('edIn').addEventListener('click',()=>{
@@ -1561,6 +1653,7 @@ function loadLook(c){
   m.ctx=m.cv.getContext('2d',{willReadFrequently:true});
   m.track=null;m.pt=null;
  });
+ masks.forEach((m,i)=>{tcache[i]=null});
  if(L&&L.snap)applySnap(L.snap,true);
  else{
   ids.forEach(id=>$(id).value=defaults[id]);
@@ -1579,6 +1672,8 @@ function loadLook(c){
   });
  }
  masks.forEach((m,i)=>syncMask(i));
+ if(c.trk&&c.type!=='image')Object.keys(c.trk).forEach(i=>{const o=c.trk[i];if(o&&o.tc){masks[i].track=o.kind;tcache[i]=o.tc}});
+ refreshMaskUI();
  uploadMasks();mkDirty=true;mkCache=null;
  lastSnap=snapshot();histButtons();draw();
 }
