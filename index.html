@@ -859,6 +859,25 @@ function seekVid(t){ // attend que la vidéo soit bien arrivée à l'instant t
   const to=setTimeout(f,2500);video.addEventListener('seeked',f);video.currentTime=t;
  });
 }
+let sigCv=null,staleStreak=0;const trkStats={retries:0,gaveUp:0};
+function frameSig(){ // empreinte minuscule de l'image réellement affichée
+ if(!sigCv){sigCv=document.createElement('canvas');sigCv.width=sigCv.height=16}
+ const x=sigCv.getContext('2d',{willReadFrequently:true});x.drawImage(video,0,0,16,16);
+ const d=x.getImageData(0,0,16,16).data,o=new Uint8Array(256);
+ for(let i=0;i<256;i++)o[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;
+ return o;
+}
+function sigSame(a,b){if(!a||!b)return false;for(let i=0;i<256;i++)if(Math.abs(a[i]-b[i])>=2)return false;return true}
+function nextFrame(){return new Promise(r=>{if(video.requestVideoFrameCallback){const to=setTimeout(r,250);video.requestVideoFrameCallback(()=>{clearTimeout(to);r()})}else setTimeout(r,70)})}
+async function frameReady(prevSig){ // après un saut, attend que l'image affichée soit vraiment la nouvelle (sur iPhone elle peut arriver en retard)
+ await nextFrame();
+ let sig=frameSig();
+ if(!prevSig)return sig;
+ const maxTry=staleStreak>=3?1:6;
+ for(let r=0;r<maxTry&&sigSame(sig,prevSig);r++){trkStats.retries++;await new Promise(q=>setTimeout(q,70));await nextFrame();sig=frameSig()}
+ if(sigSame(sig,prevSig)){staleStreak++;trkStats.gaveUp++}else staleStreak=0;
+ return sig;
+}
 async function analyseTrack(k,kind){ // calcule à l'avance le masque de chaque image du clip : lecture et export collent ensuite parfaitement
  const c=clips[curClip];if(!c||onPhoto())return null;
  const cur=video.currentTime,a=kind==='tap'?Math.max(c.in,Math.min(cur,c.out)):c.in,b=c.out;
@@ -867,12 +886,14 @@ async function analyseTrack(k,kind){ // calcule à l'avance le masque de chaque 
  let data=null,w=0,h=0,prev=null,pt=kind==='tap'&&lastTap?{x:lastTap.x,y:lastTap.y}:null;
  const sg=kind==='tap'?null:segs[kind].IMAGE;
  trkAnalysing=true;trkCancel=false;video.pause();
+ let prevSig=null;staleStreak=0;trkStats.retries=0;trkStats.gaveUp=0;
  const t0=performance.now();
  try{
   for(let i=0;i<n;i++){
    if(trkCancel||clips[curClip]!==c)return null;
    if(!video.paused)video.pause();
    await seekVid(Math.min(b-0.02,a+i/F));
+   prevSig=await frameReady(prevSig);
    const inp=trackInput(384);if(!inp)throw new Error('image indisponible');
    let g=null;
    const grab=r=>{if(g)return;g=kind==='tap'?aiGrab(r,()=>0):kind==='skin'?aiGrabSkin(r):aiGrab(r,m=>m>1?1:0)};
